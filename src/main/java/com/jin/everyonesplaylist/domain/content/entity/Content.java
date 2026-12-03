@@ -26,10 +26,10 @@ public class Content extends BaseTimeEntity {
   @Column(name = "description", columnDefinition = "TEXT")
   private String description;
 
-  @Column(name = "thumbnailUrl")
+  @Column(name = "thumbnail_url")
   private String thumbnailUrl;
 
-  @Column(name = "average_sum", nullable = false)
+  @Column(name = "average_rating", nullable = false)
   private double averageRating = 0.0;
 
   @Column(name = "review_count", nullable = false)

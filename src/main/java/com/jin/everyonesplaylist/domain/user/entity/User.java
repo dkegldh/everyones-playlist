@@ -1,6 +1,6 @@
 package com.jin.everyonesplaylist.domain.user.entity;
 
-import com.jin.everyonesplaylist.global.entity.BaseEntity;
+import com.jin.everyonesplaylist.global.entity.BaseTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "users")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class User extends BaseEntity {
+public class User extends BaseTimeEntity {
 
   @Column(nullable = false)
   private String username;

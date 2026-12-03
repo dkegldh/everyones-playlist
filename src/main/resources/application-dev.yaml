@@ -1,0 +1,11 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:everyonesplaylist}
+    username: ${POSTGRES_USER:everyonesplaylist}
+    password: ${POSTGRES_PASSWORD:everyonesplaylist}
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true

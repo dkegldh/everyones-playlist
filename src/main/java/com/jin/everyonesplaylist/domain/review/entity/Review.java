@@ -2,7 +2,7 @@ package com.jin.everyonesplaylist.domain.review.entity;
 
 import com.jin.everyonesplaylist.domain.content.entity.Content;
 import com.jin.everyonesplaylist.domain.user.entity.User;
-import com.jin.everyonesplaylist.global.entity.BaseEntity;
+import com.jin.everyonesplaylist.global.entity.BaseTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "reviews")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Review extends BaseEntity {
+public class Review extends BaseTimeEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "author_id", nullable = false)

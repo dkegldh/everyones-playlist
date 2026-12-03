@@ -1,3 +1,9 @@
 spring:
   application:
     name: everyones-playlist
+  profiles:
+    default: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
