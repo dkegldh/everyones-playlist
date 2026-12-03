@@ -8,9 +8,9 @@ import org.springframework.data.annotation.LastModifiedDate;
 
 @MappedSuperclass
 @Getter
-public class BaseTimeEntity extends BaseEntity {
+public abstract class BaseTimeEntity extends BaseEntity {
 
   @LastModifiedDate
   @Column(nullable = false)
-  private Instant updateAt;
+  private Instant updatedAt;
 }
