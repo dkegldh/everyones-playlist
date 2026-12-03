@@ -192,8 +192,8 @@ erDiagram
 
 ### Step 0. 프로젝트 기반
 
-- [ ] Spring Boot 4, JPA, PostgreSQL, Flyway 설정
-- [ ] docker-compose 구성 (PostgreSQL, Redis)
+- [x] Spring Boot 4, JPA, PostgreSQL, Flyway 설정
+- [x] docker-compose 구성 (PostgreSQL, Redis)
 - [x] `BaseEntity` (id, createdAt, updatedAt) 작성
 - [x] 전역 예외 처리 (`ErrorCode`, `ErrorResponse`, `@RestControllerAdvice`)
 - [ ] Swagger 설정
