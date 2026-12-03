@@ -16,7 +16,7 @@
 
 | 구분 | 사용 기술 |
 | --- | --- |
-| Framework | Spring Boot 3, Spring Security, Spring Data JPA |
+| Framework | Spring Boot 4, Spring Security, Spring Data JPA |
 | DB | PostgreSQL, Flyway |
 | Cache / 세션 | Redis (임시 비밀번호 TTL, JWT 세션, 시청 세션) |
 | 인증 | JWT (Access Token + Refresh Token), OAuth2 Client (Google, Kakao) |
@@ -192,7 +192,7 @@ erDiagram
 
 ### Step 0. 프로젝트 기반
 
-- [ ] Spring Boot 3, JPA, PostgreSQL, Flyway 설정
+- [ ] Spring Boot 4, JPA, PostgreSQL, Flyway 설정
 - [ ] docker-compose 구성 (PostgreSQL, Redis)
 - [x] `BaseEntity` (id, createdAt, updatedAt) 작성
 - [x] 전역 예외 처리 (`ErrorCode`, `ErrorResponse`, `@RestControllerAdvice`)
