@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: everyonesplaylist-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-everyonesplaylist}
+      POSTGRES_USER: ${POSTGRES_USER:-everyonesplaylist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-everyonesplaylist}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4
+    container_name: everyonesplaylist-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
