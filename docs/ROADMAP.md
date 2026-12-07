@@ -197,7 +197,7 @@ erDiagram
 - [x] `BaseEntity` (id, createdAt, updatedAt) 작성
 - [x] 전역 예외 처리 (`ErrorCode`, `ErrorResponse`, `@RestControllerAdvice`)
 - [x] Swagger 설정
-- [ ] 커서 기반 페이지네이션 공통 DTO
+- [x] 커서 기반 페이지네이션 공통 DTO
 - [x] 제공된 프론트엔드 정적 파일 서빙 확인
 
 ### Step 1. 회원 · 인증/인가 ⭐ 핵심
