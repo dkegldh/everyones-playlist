@@ -14,11 +14,16 @@ public class SecurityConfig {
       "/", "/index.html", "/favicon.svg", "/assets/**"
   };
 
+  private static final String[] SWAGGER = {
+      "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
+  };
+
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(STATIC_RESOURCES).permitAll()
+            .requestMatchers(SWAGGER).permitAll()
             .requestMatchers("/error").permitAll()
             .anyRequest().authenticated()
         );
