@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,8 +37,9 @@ class GlobalExceptionHandlerTest {
   void notFound() throws Exception {
     mockMvc.perform(get("/not-exists"))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.success").value(false))
-        .andExpect(jsonPath("$.error.code").value("COMMON-004"));
+        .andExpect(jsonPath("$.exceptionName").isString())
+        .andExpect(jsonPath("$.message").value("요청한 리소스를 찾을 수 없습니다."))
+        .andExpect(jsonPath("$.details.code").value("COMMON-004"));
   }
 
   @Test
@@ -46,7 +48,7 @@ class GlobalExceptionHandlerTest {
     mockMvc.perform(get("/test/body"))
         .andExpect(status().isMethodNotAllowed())
         .andExpect(header().string("Allow", "POST"))
-        .andExpect(jsonPath("$.error.code").value("COMMON-006"));
+        .andExpect(jsonPath("$.details.code").value("COMMON-006"));
   }
 
   @Test
@@ -54,7 +56,7 @@ class GlobalExceptionHandlerTest {
   void unsupportedMediaType() throws Exception {
     mockMvc.perform(post("/test/body").contentType(MediaType.TEXT_PLAIN).content("hello"))
         .andExpect(status().isUnsupportedMediaType())
-        .andExpect(jsonPath("$.error.code").value("COMMON-007"));
+        .andExpect(jsonPath("$.details.code").value("COMMON-007"));
   }
 
   @Test
@@ -62,7 +64,7 @@ class GlobalExceptionHandlerTest {
   void malformedJson() throws Exception {
     mockMvc.perform(post("/test/body").contentType(MediaType.APPLICATION_JSON).content("{invalid"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.error.code").value("COMMON-001"));
+        .andExpect(jsonPath("$.details.code").value("COMMON-001"));
   }
 
   @Test
@@ -70,7 +72,7 @@ class GlobalExceptionHandlerTest {
   void missingParameter() throws Exception {
     mockMvc.perform(get("/test/param"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.error.code").value("COMMON-001"));
+        .andExpect(jsonPath("$.details.code").value("COMMON-001"));
   }
 
   @Test
@@ -78,8 +80,19 @@ class GlobalExceptionHandlerTest {
   void typeMismatch() throws Exception {
     mockMvc.perform(get("/test/users/not-a-uuid"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.error.code").value("COMMON-001"))
-        .andExpect(jsonPath("$.error.message").value("userId: 올바른 형식이 아닙니다."));
+        .andExpect(jsonPath("$.details.code").value("COMMON-001"))
+        .andExpect(jsonPath("$.message").value("userId: 올바른 형식이 아닙니다."));
+  }
+
+  @Test
+  @DisplayName("CustomException은 에러 코드의 상태로 응답하고, details에 code와 추가 정보를 함께 담는다")
+  void customException() throws Exception {
+    mockMvc.perform(get("/test/custom"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.exceptionName").value("CustomException"))
+        .andExpect(jsonPath("$.message").value("요청한 리소스를 찾을 수 없습니다."))
+        .andExpect(jsonPath("$.details.code").value("COMMON-004"))
+        .andExpect(jsonPath("$.details.userId").value("abc"));
   }
 
   @Test
@@ -87,7 +100,7 @@ class GlobalExceptionHandlerTest {
   void unexpectedException() throws Exception {
     mockMvc.perform(get("/test/error"))
         .andExpect(status().isInternalServerError())
-        .andExpect(jsonPath("$.error.code").value("COMMON-005"));
+        .andExpect(jsonPath("$.details.code").value("COMMON-005"));
   }
 
   @RestController
@@ -96,6 +109,11 @@ class GlobalExceptionHandlerTest {
     @PostMapping("/test/body")
     String body(@RequestBody Request request) {
       return "ok";
+    }
+
+    @GetMapping("/test/custom")
+    String custom() {
+      throw new CustomException(CommonErrorCode.NOT_FOUND, Map.of("userId", "abc", "code", "덮어쓰기 시도"));
     }
 
     @GetMapping("/test/param")
