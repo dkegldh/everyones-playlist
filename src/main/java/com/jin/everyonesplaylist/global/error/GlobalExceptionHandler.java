@@ -1,6 +1,5 @@
 package com.jin.everyonesplaylist.global.error;
 
-import com.jin.everyonesplaylist.global.response.ApiResponse;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,17 +19,17 @@ public class GlobalExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
   @ExceptionHandler(CustomException.class)
-  public ResponseEntity<ApiResponse<Void>> handleCustomException(CustomException e) {
+  public ResponseEntity<ApiErrorResponse> handleCustomException(CustomException e) {
     ErrorCode errorCode = e.getErrorCode();
     log.warn("[CustomException] Type: {}, Code: {}, Message: {}, Details: {}", e.getClass().getSimpleName(), errorCode.getCode(), e.getMessage(), LogMaskingUtils.maskSensitiveDetails(e.getDetails()));
     return ResponseEntity
         .status(errorCode.getStatus())
-        .body(ApiResponse.error(errorCode.getCode(), errorCode.getMessage(), e.getDetails()));
+        .body(ApiErrorResponse.of(e, errorCode, errorCode.getMessage(), e.getDetails()));
   }
 
   // @Valid 검증 실패 (요청 body)
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<ApiResponse<Void>> handleValidationException(
+  public ResponseEntity<ApiErrorResponse> handleValidationException(
       MethodArgumentNotValidException e) {
     for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
       if(!fieldError.contains(Throwable.class)) {
@@ -49,7 +48,7 @@ public class GlobalExceptionHandler {
     log.warn("[Validation failed] Message: {}", message);
     return ResponseEntity
         .status(CommonErrorCode.INVALID_INPUT.getStatus())
-        .body(ApiResponse.error(CommonErrorCode.INVALID_INPUT.getCode(), message));
+        .body(ApiErrorResponse.of(e, CommonErrorCode.INVALID_INPUT, message));
   }
 
   // 커스텀 Converter(예: sortBy 카멜케이스 변환)가 던진 CustomException은
@@ -68,28 +67,28 @@ public class GlobalExceptionHandler {
 
   // @Valid 검증 실패 (쿼리 파라미터, path variable 등)
   @ExceptionHandler(ConstraintViolationException.class)
-  public ResponseEntity<ApiResponse<Void>> handleConstraintViolation(
+  public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
       ConstraintViolationException e) {
     log.warn("[ConstraintViolation] Message: {}", e.getMessage());
     return ResponseEntity
         .status(CommonErrorCode.INVALID_INPUT.getStatus())
-        .body(ApiResponse.error(CommonErrorCode.INVALID_INPUT.getCode(), e.getMessage()));
+        .body(ApiErrorResponse.of(e, CommonErrorCode.INVALID_INPUT, e.getMessage()));
   }
 
   // 요청 본문(JSON) 형식 오류 (ErrorResponse를 구현하지 않아 별도 처리)
   @ExceptionHandler(HttpMessageNotReadableException.class)
-  public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadable(
+  public ResponseEntity<ApiErrorResponse> handleHttpMessageNotReadable(
       HttpMessageNotReadableException e) {
     log.warn("[HttpMessageNotReadable] Message: {}", e.getMessage());
     CommonErrorCode errorCode = CommonErrorCode.INVALID_INPUT;
     return ResponseEntity
         .status(errorCode.getStatus())
-        .body(ApiResponse.error(errorCode.getCode(), errorCode.getMessage()));
+        .body(ApiErrorResponse.of(e, errorCode));
   }
 
   // 쿼리 파라미터∙path variable 타입 불일치 (ErrorResponse를 구현하지 않아 별도 처리)
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-  public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(
+  public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
       MethodArgumentTypeMismatchException e) {
     // 커스텀 Converter가 던진 CustomException이면 원래 에러 코드로 응답
     CustomException cause = findCustomExceptionCause(e);
@@ -102,12 +101,12 @@ public class GlobalExceptionHandler {
     CommonErrorCode errorCode = CommonErrorCode.INVALID_INPUT;
     return ResponseEntity
         .status(errorCode.getStatus())
-        .body(ApiResponse.error(errorCode.getCode(), message));
+        .body(ApiErrorResponse.of(e, errorCode, message));
   }
 
   // 예상 못한 모든 예외
   @ExceptionHandler(Exception.class)
-  public ResponseEntity<ApiResponse<Void>> handleException(Exception e) {
+  public ResponseEntity<ApiErrorResponse> handleException(Exception e) {
     // Spring MVC 표준 예외(404, 405, 415, 400등)는 예외가 가진 상태 코드로 응답
     if(e instanceof ErrorResponse errorResponse) {
       return handleErrorResponse(e, errorResponse);
@@ -117,10 +116,10 @@ public class GlobalExceptionHandler {
     CommonErrorCode errorCode = CommonErrorCode.INTERNAL_SERVER_ERROR;
     return ResponseEntity
         .status(errorCode.getStatus())
-        .body(ApiResponse.error(errorCode.getCode(), errorCode.getMessage()));
+        .body(ApiErrorResponse.of(e, errorCode));
   }
 
-  private ResponseEntity<ApiResponse<Void>> handleErrorResponse(
+  private ResponseEntity<ApiErrorResponse> handleErrorResponse(
       Exception e, ErrorResponse errorResponse) {
     HttpStatusCode status = errorResponse.getStatusCode();
     CommonErrorCode errorCode = CommonErrorCode.from(status);
@@ -134,6 +133,6 @@ public class GlobalExceptionHandler {
     return ResponseEntity
         .status(status)
         .headers(errorResponse.getHeaders())
-        .body(ApiResponse.error(errorCode.getCode(), errorCode.getMessage()));
+        .body(ApiErrorResponse.of(e, errorCode));
   }
 }
