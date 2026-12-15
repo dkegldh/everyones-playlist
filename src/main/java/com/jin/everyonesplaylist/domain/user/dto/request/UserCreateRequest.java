@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 public record UserCreateRequest (
     @NotBlank
-    String username,
+    String name,
 
     @NotBlank
     @Email
