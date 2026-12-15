@@ -9,7 +9,7 @@ public record UserDto (
     UUID id,
     Instant createdAt,
     String email,
-    String username,
+    String name,
     String profileImageUrl,
     Role role,
     boolean locked
@@ -19,7 +19,7 @@ public record UserDto (
         user.getId(),
         user.getCreatedAt(),
         user.getEmail(),
-        user.getUsername(),
+        user.getName(),
         user.getProfileImageUrl(),
         user.getRole(),
         user.isLocked()

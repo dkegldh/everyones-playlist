@@ -44,6 +44,7 @@ public class SecurityConfig {
             .requestMatchers(SWAGGER).permitAll()
             .requestMatchers("/error").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/auth/csrf-token").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
             .anyRequest().authenticated()
         );
     return http.build();

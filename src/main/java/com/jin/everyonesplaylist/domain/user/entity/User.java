@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class User extends BaseTimeEntity {
 
   @Column(nullable = false)
-  private String username;
+  private String name;
 
   @Column(nullable = false, unique = true)
   private String email;
@@ -34,21 +34,21 @@ public class User extends BaseTimeEntity {
   @Column(nullable = false)
   private Role role;
 
-  private User(String username, String email, String password, Role role) {
-    this.username = username;
+  private User(String name, String email, String password, Role role) {
+    this.name = name;
     this.email = email;
     this.password = password;
     this.role = role;
     this.locked = false;
   }
 
-  public static User createUser(String username, String email, String password) {
-    return new User(username, email, password, Role.USER);
+  public static User createUser(String name, String email, String password) {
+    return new User(name, email, password, Role.USER);
   }
 
-  public void updateProfiles(String username, String profileImageUrl) {
-    if(username != null) {
-      this.username = username;
+  public void updateProfiles(String name, String profileImageUrl) {
+    if(name != null) {
+      this.name = name;
     }
 
     if(profileImageUrl != null) {

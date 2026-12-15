@@ -24,9 +24,11 @@ public class UserService {
 
   @Transactional
   public UserDto signUp(UserCreateRequest request) {
-    // TODO: 이메일 중복 확인 후 예외처리 여부 추가 예정
+    if(userRepository.existsByEmail(request.email())) {
+      throw new UserException(UserErrorCode.EMAIL_ALREADY_EXISTS);
+    }
     String encodedPassword = passwordEncoder.encode(request.password());
-    User user = User.createUser(request.username(), request.email(), encodedPassword);
+    User user = User.createUser(request.name(), request.email(), encodedPassword);
     User saved = userRepository.save(user);
     return UserDto.from(saved);
   }
@@ -47,7 +49,7 @@ public class UserService {
       // TODO: 새로운 이미지 업로드 수행
     }
 
-    user.updateProfiles(request.username(), imageUrl);
+    user.updateProfiles(request.name(), imageUrl);
 
     return UserDto.from(user);
   }

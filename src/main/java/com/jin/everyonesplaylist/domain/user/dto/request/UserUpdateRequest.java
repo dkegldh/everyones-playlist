@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Size;
 
 public record UserUpdateRequest(
     @Size(min = 1, max = 20)
-    String username
+    String name
 ) {
 
 }
