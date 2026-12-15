@@ -202,7 +202,7 @@ erDiagram
 
 ### Step 1. 회원 · 인증/인가 ⭐ 핵심
 
-- [ ] 회원 가입 (이메일 중복 검사, BCrypt 암호화)
+- [x] 회원 가입 (이메일 중복 검사, BCrypt 암호화)
 - [x] Spring Security 기본 설정
 - [x] CSRF: `CookieCsrfTokenRepository` 사용 (쿠키 `XSRF-TOKEN`, 헤더 `X-XSRF-TOKEN`)
 - [ ] JWT 로그인
