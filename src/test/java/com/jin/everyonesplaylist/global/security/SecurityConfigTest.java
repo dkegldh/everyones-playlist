@@ -9,13 +9,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jin.everyonesplaylist.domain.auth.controller.AuthController;
+import com.jin.everyonesplaylist.domain.auth.service.AuthService;
+import com.jin.everyonesplaylist.domain.auth.support.RefreshTokenCookieFactory;
 import com.jin.everyonesplaylist.global.config.SecurityConfig;
+import com.jin.everyonesplaylist.global.security.jwt.JwtProperties;
+import com.jin.everyonesplaylist.global.security.jwt.JwtTokenProvider;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
  * csrf()는 필터의 토큰 저장소를 테스트용으로 교체하고, 그 영향이 같은 컨텍스트의 다른 테스트까지 남는다.
  */
 @WebMvcTest(controllers = AuthController.class)
-@Import({SecurityConfig.class, CustomAuthenticationEntryPoint.class,
+@EnableConfigurationProperties(JwtProperties.class)
+@Import({SecurityConfig.class, JwtTokenProvider.class, CustomAuthenticationEntryPoint.class,
     CustomAccessDeniedHandler.class, SecurityConfigTest.TestController.class})
 class SecurityConfigTest {
 
@@ -38,6 +45,12 @@ class SecurityConfigTest {
 
   @Autowired
   private MockMvc mockMvc;
+
+  @MockitoBean
+  private AuthService authService;
+
+  @MockitoBean
+  private RefreshTokenCookieFactory refreshTokenCookieFactory;
 
   @RestController
   static class TestController {
