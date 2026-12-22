@@ -206,8 +206,8 @@ erDiagram
 - [x] Spring Security 기본 설정
 - [x] CSRF: `CookieCsrfTokenRepository` 사용 (쿠키 `XSRF-TOKEN`, 헤더 `X-XSRF-TOKEN`)
 - [ ] JWT 로그인
-  - [ ] Access Token: 응답 바디로 전달
-  - [ ] Refresh Token: HttpOnly 쿠키로 전달
+  - [x] Access Token: 응답 바디로 전달
+  - [x] Refresh Token: HttpOnly 쿠키로 전달
   - [ ] 토큰 재발급 API
   - [ ] 로그아웃 API
 - [ ] `JwtRegistry`(jwt_sessions): 로그인 시 기존 세션 무효화 → 강제 로그아웃
