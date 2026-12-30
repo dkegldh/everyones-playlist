@@ -45,6 +45,12 @@ public class AuthService {
     return new SignInResult(user, accessToken, newRefreshToken);
   }
 
+  public void signOut(String refreshToken) {
+    if(refreshToken != null) {
+      jwtRegistry.invalidate(refreshToken);
+    }
+  }
+
   private UUID parseUserId(String refreshToken) {
     try {
       return jwtTokenProvider.getUserId(jwtTokenProvider.parseRefreshToken(refreshToken));

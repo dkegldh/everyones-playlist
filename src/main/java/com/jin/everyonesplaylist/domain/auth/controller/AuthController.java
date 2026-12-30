@@ -55,6 +55,18 @@ public class AuthController {
     return ResponseEntity.noContent().build();
   }
 
+  @Operation(summary = "로그아웃")
+  @SecurityRequirements
+  @PostMapping("/sign-out")
+  public ResponseEntity<Void> signOut(
+      @CookieValue(name = RefreshTokenCookieFactory.COOKIE_NAME, required = false)
+      String refreshToken) {
+    authService.signOut(refreshToken);
+    return ResponseEntity.noContent()
+        .header(HttpHeaders.SET_COOKIE, refreshTokenCookieFactory.delete().toString())
+        .build();
+  }
+
   private ResponseEntity<SignInResponse> toResponse(SignInResult result) {
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE,

@@ -1,6 +1,7 @@
 package com.jin.everyonesplaylist.domain.auth.support;
 
 import com.jin.everyonesplaylist.global.security.jwt.JwtProperties;
+import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
@@ -15,12 +16,20 @@ public class RefreshTokenCookieFactory {
   private final JwtProperties jwtProperties;
 
   public ResponseCookie create(String refreshToken) {
-    return ResponseCookie.from(COOKIE_NAME, refreshToken)
+    return build(refreshToken, jwtProperties.refreshTokenExpiration());
+  }
+
+  public ResponseCookie delete() {
+    return build("", Duration.ZERO);
+  }
+
+  private ResponseCookie build(String value, Duration maxAge) {
+    return ResponseCookie.from(COOKIE_NAME, value)
         .httpOnly(true)
         .secure(true)
         .sameSite("Lax")
         .path(COOKIE_PATH)
-        .maxAge(jwtProperties.refreshTokenExpiration())
+        .maxAge(maxAge)
         .build();
   }
 }
