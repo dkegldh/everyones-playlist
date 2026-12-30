@@ -6,6 +6,7 @@ import com.jin.everyonesplaylist.domain.auth.exception.AuthException;
 import com.jin.everyonesplaylist.domain.user.dto.response.UserDto;
 import com.jin.everyonesplaylist.global.security.CustomUserDetails;
 import com.jin.everyonesplaylist.global.security.jwt.JwtTokenProvider;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -20,13 +21,14 @@ public class AuthService {
 
   private final AuthenticationManager authenticationManager;
   private final JwtTokenProvider jwtTokenProvider;
+  private final JwtRegistry jwtRegistry;
 
   public SignInResult signIn(String email, String password) {
     UserDto user = authenticate(email, password);
-    return new SignInResult(
-        user,
-        jwtTokenProvider.createAccessToken(user.id(), user.role()),
-        jwtTokenProvider.createRefreshToken(user.id()));
+    String refreshToken = jwtTokenProvider.createRefreshToken(user.id());
+    UUID sessionId = jwtRegistry.register(user.id(), refreshToken);
+    String accessToken = jwtTokenProvider.createAccessToken(user.id(), user.role(), sessionId);
+    return new SignInResult(user, accessToken, refreshToken);
   }
 
   private UserDto authenticate(String email, String password) {
