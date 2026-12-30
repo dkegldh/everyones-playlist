@@ -7,6 +7,7 @@ import com.jin.everyonesplaylist.domain.user.entity.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.IncorrectClaimException;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.SignatureException;
 import io.jsonwebtoken.security.WeakKeyException;
 import java.nio.charset.StandardCharsets;
@@ -22,16 +23,27 @@ class JwtTokenProviderTest {
   private static final String OTHER_SECRET = encode("test-secret-key-for-jwt-provider-0002");
 
   private final UUID userId = UUID.randomUUID();
+  private final UUID sessionId = UUID.randomUUID();
   private final JwtTokenProvider provider =
       createProvider(SECRET, Duration.ofMinutes(30), Duration.ofDays(7));
 
   @Test
-  @DisplayName("Access Token에서 사용자 ID와 권한을 추출한다")
-  void accessToken_containsUserIdAndRole() {
-    Claims claims = provider.parseAccessToken(provider.createAccessToken(userId, Role.ADMIN));
+  @DisplayName("Access Token에서 사용자 ID, 권한, 세션 ID를 추출한다")
+  void accessToken_containsUserIdAndRoleAndSessionId() {
+    Claims claims = provider.parseAccessToken(provider.createAccessToken(userId, Role.ADMIN, sessionId));
 
     assertThat(provider.getUserId(claims)).isEqualTo(userId);
     assertThat(provider.getRole(claims)).isEqualTo(Role.ADMIN);
+    assertThat(provider.getSessionId(claims)).isEqualTo(sessionId);
+  }
+
+  @Test
+  @DisplayName("세션 ID가 없는 토큰에서 세션 ID를 꺼내면 MalformedJwtException을 던진다")
+  void missingSessionId() {
+    Claims claims = provider.parseRefreshToken(provider.createRefreshToken(userId));
+
+    assertThatThrownBy(() -> provider.getSessionId(claims))
+        .isInstanceOf(MalformedJwtException.class);
   }
 
   @Test
@@ -55,7 +67,7 @@ class JwtTokenProviderTest {
     JwtTokenProvider expired =
         createProvider(SECRET, Duration.ofMinutes(-1), Duration.ofMinutes(-1));
 
-    assertThatThrownBy(() -> provider.parseAccessToken(expired.createAccessToken(userId, Role.USER)))
+    assertThatThrownBy(() -> provider.parseAccessToken(expired.createAccessToken(userId, Role.USER, sessionId)))
         .isInstanceOf(ExpiredJwtException.class);
     assertThatThrownBy(() -> provider.parseRefreshToken(expired.createRefreshToken(userId)))
         .isInstanceOf(ExpiredJwtException.class);
@@ -67,7 +79,7 @@ class JwtTokenProviderTest {
     JwtTokenProvider other =
         createProvider(OTHER_SECRET, Duration.ofMinutes(30), Duration.ofDays(7));
 
-    assertThatThrownBy(() -> provider.parseAccessToken(other.createAccessToken(userId, Role.ADMIN)))
+    assertThatThrownBy(() -> provider.parseAccessToken(other.createAccessToken(userId, Role.ADMIN, sessionId)))
         .isInstanceOf(SignatureException.class);
   }
 
@@ -76,7 +88,7 @@ class JwtTokenProviderTest {
   void tokenTypeMismatch() {
     assertThatThrownBy(() -> provider.parseAccessToken(provider.createRefreshToken(userId)))
         .isInstanceOf(IncorrectClaimException.class);
-    assertThatThrownBy(() -> provider.parseRefreshToken(provider.createAccessToken(userId, Role.USER)))
+    assertThatThrownBy(() -> provider.parseRefreshToken(provider.createAccessToken(userId, Role.USER, sessionId)))
         .isInstanceOf(IncorrectClaimException.class);
   }
 
@@ -88,7 +100,7 @@ class JwtTokenProviderTest {
   }
 
   private static JwtTokenProvider createProvider(String secret, Duration access, Duration refresh) {
-    return new JwtTokenProvider(new JwtProperties(secret, access, refresh));
+    return new JwtTokenProvider(new JwtProperties(secret, access, refresh, false));
   }
 
   private static String encode(String value) {

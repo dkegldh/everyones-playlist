@@ -1,5 +1,6 @@
 package com.jin.everyonesplaylist.global.security.jwt;
 
+import com.jin.everyonesplaylist.domain.auth.service.JwtRegistry;
 import com.jin.everyonesplaylist.domain.user.entity.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -24,6 +25,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private static final String TOKEN_PREFIX = "Bearer ";
 
   private final JwtTokenProvider jwtTokenProvider;
+  private final JwtRegistry jwtRegistry;
 
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -38,6 +40,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private void authenticate(String token) {
     try {
       Claims claims = jwtTokenProvider.parseAccessToken(token);
+      if(!jwtRegistry.isActive(jwtTokenProvider.getSessionId(claims))) {
+        return;
+      }
       UUID userId = jwtTokenProvider.getUserId(claims);
       Role role = jwtTokenProvider.getRole(claims);
 

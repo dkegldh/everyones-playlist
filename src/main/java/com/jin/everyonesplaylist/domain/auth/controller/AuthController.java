@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,11 +35,16 @@ public class AuthController {
   @PostMapping(value = "/sign-in", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
   public ResponseEntity<SignInResponse> signIn(
       @RequestParam String username, @RequestParam String password) {
-    SignInResult result = authService.signIn(username, password);
-    return ResponseEntity.ok()
-        .header(HttpHeaders.SET_COOKIE,
-            refreshTokenCookieFactory.create(result.refreshToken()).toString())
-        .body(SignInResponse.from(result));
+    return toResponse(authService.signIn(username, password));
+  }
+
+  @Operation(summary = "토큰 재발급")
+  @SecurityRequirements
+  @PostMapping("/refresh")
+  public ResponseEntity<SignInResponse> refresh(
+      @CookieValue(name = RefreshTokenCookieFactory.COOKIE_NAME, required = false)
+      String refreshToken) {
+    return toResponse(authService.refresh(refreshToken));
   }
 
   @Operation(summary = "CSRF 토큰 발급", description = "XSRF-TOKEN 쿠키로 CSRF 토큰을 발급합니다.")
@@ -47,5 +53,24 @@ public class AuthController {
   public ResponseEntity<Void> getCsrfToken(CsrfToken csrfToken) {
     csrfToken.getToken();
     return ResponseEntity.noContent().build();
+  }
+
+  @Operation(summary = "로그아웃")
+  @SecurityRequirements
+  @PostMapping("/sign-out")
+  public ResponseEntity<Void> signOut(
+      @CookieValue(name = RefreshTokenCookieFactory.COOKIE_NAME, required = false)
+      String refreshToken) {
+    authService.signOut(refreshToken);
+    return ResponseEntity.noContent()
+        .header(HttpHeaders.SET_COOKIE, refreshTokenCookieFactory.delete().toString())
+        .build();
+  }
+
+  private ResponseEntity<SignInResponse> toResponse(SignInResult result) {
+    return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE,
+            refreshTokenCookieFactory.create(result.refreshToken()).toString())
+        .body(SignInResponse.from(result));
   }
 }
