@@ -48,8 +48,7 @@ erDiagram
     jwt_sessions {
         UUID id PK
         UUID user_id FK
-        text access_token
-        text refresh_token UK
+        varchar refresh_token_hash "UK, SHA-256"
         timestamp expires_at
         timestamp created_at
     }
