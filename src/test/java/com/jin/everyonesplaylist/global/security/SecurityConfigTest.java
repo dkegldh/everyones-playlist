@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jin.everyonesplaylist.domain.auth.controller.AuthController;
 import com.jin.everyonesplaylist.domain.auth.service.AuthService;
+import com.jin.everyonesplaylist.domain.auth.service.JwtRegistry;
 import com.jin.everyonesplaylist.domain.auth.support.RefreshTokenCookieFactory;
 import com.jin.everyonesplaylist.global.config.SecurityConfig;
 import com.jin.everyonesplaylist.global.security.jwt.JwtProperties;
@@ -48,6 +49,9 @@ class SecurityConfigTest {
 
   @MockitoBean
   private AuthService authService;
+
+  @MockitoBean
+  private JwtRegistry jwtRegistry;
 
   @MockitoBean
   private RefreshTokenCookieFactory refreshTokenCookieFactory;

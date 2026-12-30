@@ -1,5 +1,6 @@
 package com.jin.everyonesplaylist.global.config;
 
+import com.jin.everyonesplaylist.domain.auth.service.JwtRegistry;
 import com.jin.everyonesplaylist.global.security.CustomAccessDeniedHandler;
 import com.jin.everyonesplaylist.global.security.CustomAuthenticationEntryPoint;
 import com.jin.everyonesplaylist.global.security.jwt.JwtAuthenticationFilter;
@@ -35,7 +36,7 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http,
-      JwtTokenProvider jwtTokenProvider) throws Exception {
+      JwtTokenProvider jwtTokenProvider, JwtRegistry jwtRegistry) throws Exception {
     http
         .csrf(csrf -> csrf.spa())
         .sessionManagement(session -> session
@@ -54,7 +55,7 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/auth/sign-in").permitAll()
             .anyRequest().authenticated()
         )
-        .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
+        .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider, jwtRegistry),
             UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }

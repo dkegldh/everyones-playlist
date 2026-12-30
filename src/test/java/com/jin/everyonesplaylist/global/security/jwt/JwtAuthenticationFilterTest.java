@@ -1,9 +1,12 @@
 package com.jin.everyonesplaylist.global.security.jwt;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jin.everyonesplaylist.domain.auth.service.JwtRegistry;
 import com.jin.everyonesplaylist.domain.user.entity.Role;
 import com.jin.everyonesplaylist.global.config.SecurityConfig;
 import com.jin.everyonesplaylist.global.security.CustomAccessDeniedHandler;
@@ -12,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,6 +27,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,6 +54,9 @@ class JwtAuthenticationFilterTest {
   @Autowired
   private JwtProperties jwtProperties;
 
+  @MockitoBean
+  private JwtRegistry jwtRegistry;
+
   private final UUID userId = UUID.randomUUID();
   private final UUID sessionId = UUID.randomUUID();
 
@@ -66,6 +74,20 @@ class JwtAuthenticationFilterTest {
     String open() {
       return "ok";
     }
+  }
+
+  @BeforeEach
+  void setUp() {
+    // Mock 기본값은 false라서, 만료·위조 토큰 테스트가 세션 때문에 통과하지 않도록 활성 상태로 둔다
+    given(jwtRegistry.isActive(any())).willReturn(true);
+  }
+
+  @Test
+  @DisplayName("무효화된 세션의 토큰이면 401과 ApiErrorResponse를 응답한다")
+  void inactiveSession() throws Exception {
+    given(jwtRegistry.isActive(sessionId)).willReturn(false);
+
+    expectUnauthorized("Bearer " + jwtTokenProvider.createAccessToken(userId, Role.USER, sessionId));
   }
 
   @Test
