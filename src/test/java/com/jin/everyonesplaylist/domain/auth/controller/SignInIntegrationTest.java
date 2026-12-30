@@ -8,11 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jin.everyonesplaylist.TestcontainersConfiguration;
+import com.jin.everyonesplaylist.domain.auth.service.JwtRegistry;
 import com.jin.everyonesplaylist.domain.user.entity.User;
 import com.jin.everyonesplaylist.domain.user.repository.UserRepository;
 import com.jin.everyonesplaylist.global.security.jwt.JwtProperties;
 import com.jin.everyonesplaylist.global.security.jwt.JwtTokenProvider;
 import jakarta.servlet.http.Cookie;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -57,6 +59,9 @@ class SignInIntegrationTest {
   private JwtProperties jwtProperties;
 
   @Autowired
+  private JwtRegistry jwtRegistry;
+
+  @Autowired
   private ObjectMapper objectMapper;
 
   @AfterEach
@@ -82,14 +87,37 @@ class SignInIntegrationTest {
             (int) jwtProperties.refreshTokenExpiration().toSeconds()))
         .andReturn().getResponse();
 
-    String accessToken = objectMapper.readTree(response.getContentAsString())
-        .get("accessToken").asString();
+    String accessToken = accessToken(response);
     String refreshToken = response.getCookie(REFRESH_COOKIE).getValue();
 
     assertThat(jwtTokenProvider.getUserId(jwtTokenProvider.parseAccessToken(accessToken)))
         .isEqualTo(user.getId());
     assertThat(jwtTokenProvider.getUserId(jwtTokenProvider.parseRefreshToken(refreshToken)))
         .isEqualTo(user.getId());
+  }
+
+  @Test
+  @DisplayName("다시 로그인하면 기존 세션은 무효화되고 새 세션만 유효하다")
+  void signIn_invalidatesPreviousSession() throws Exception {
+    saveUser(false);
+
+    UUID firstSessionId = sessionId(signIn(EMAIL, PASSWORD).andReturn().getResponse());
+    assertThat(jwtRegistry.isActive(firstSessionId)).isTrue();
+
+    UUID secondSessionId = sessionId(signIn(EMAIL, PASSWORD).andReturn().getResponse());
+    assertThat(jwtRegistry.isActive(firstSessionId)).isFalse();
+    assertThat(jwtRegistry.isActive(secondSessionId)).isTrue();
+  }
+
+  @Test
+  @DisplayName("로그인에 실패하면 기존 세션을 유지한다")
+  void signIn_failureKeepsSession() throws Exception {
+    saveUser(false);
+    UUID sessionId = sessionId(signIn(EMAIL, PASSWORD).andReturn().getResponse());
+
+    expectInvalidCredentials(signIn(EMAIL, "wrong-password"));
+
+    assertThat(jwtRegistry.isActive(sessionId)).isTrue();
   }
 
   @Test
@@ -134,6 +162,14 @@ class SignInIntegrationTest {
         .andExpect(jsonPath("$.details.code").value("AUTH-001"))
         .andExpect(jsonPath("$.message").value("이메일 또는 비밀번호가 올바르지 않습니다."))
         .andExpect(cookie().doesNotExist(REFRESH_COOKIE));
+  }
+
+  private String accessToken(MockHttpServletResponse response) throws Exception {
+    return objectMapper.readTree(response.getContentAsString()).get("accessToken").asString();
+  }
+
+  private UUID sessionId(MockHttpServletResponse response) throws Exception {
+    return jwtTokenProvider.getSessionId(jwtTokenProvider.parseAccessToken(accessToken(response)));
   }
 
   private User saveUser(boolean locked) {

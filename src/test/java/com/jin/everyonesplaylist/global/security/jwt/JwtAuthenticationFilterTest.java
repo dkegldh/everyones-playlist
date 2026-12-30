@@ -50,6 +50,7 @@ class JwtAuthenticationFilterTest {
   private JwtProperties jwtProperties;
 
   private final UUID userId = UUID.randomUUID();
+  private final UUID sessionId = UUID.randomUUID();
 
   @RestController
   static class TestController {
@@ -70,7 +71,7 @@ class JwtAuthenticationFilterTest {
   @Test
   @DisplayName("유효한 Access Token이면 사용자 ID와 권한으로 인증된다")
   void validToken() throws Exception {
-    request(PROTECTED_PATH, "Bearer " + jwtTokenProvider.createAccessToken(userId, Role.ADMIN))
+    request(PROTECTED_PATH, "Bearer " + jwtTokenProvider.createAccessToken(userId, Role.ADMIN, sessionId))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.userId").value(userId.toString()))
         .andExpect(jsonPath("$.authority").value("ROLE_ADMIN"));
@@ -126,7 +127,7 @@ class JwtAuthenticationFilterTest {
   }
 
   private String createToken(String secret, Duration expiration) {
-    return new JwtTokenProvider(new JwtProperties(secret, expiration, Duration.ofDays(7)))
-        .createAccessToken(userId, Role.USER);
+    return new JwtTokenProvider(new JwtProperties(secret, expiration, Duration.ofDays(7), false))
+        .createAccessToken(userId, Role.USER, sessionId);
   }
 }
