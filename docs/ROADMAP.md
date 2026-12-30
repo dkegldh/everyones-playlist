@@ -204,13 +204,13 @@ erDiagram
 - [x] 회원 가입 (이메일 중복 검사, BCrypt 암호화)
 - [x] Spring Security 기본 설정
 - [x] CSRF: `CookieCsrfTokenRepository` 사용 (쿠키 `XSRF-TOKEN`, 헤더 `X-XSRF-TOKEN`)
-- [ ] JWT 로그인
+- [x] JWT 로그인
   - [x] Access Token: 응답 바디로 전달
   - [x] Refresh Token: HttpOnly 쿠키로 전달
-  - [ ] 토큰 재발급 API
-  - [ ] 로그아웃 API
-- [ ] `JwtRegistry`(jwt_sessions): 로그인 시 기존 세션 무효화 → 강제 로그아웃
-  - [ ] 프로토타입용 동시 로그인 허용 설정 플래그
+  - [x] 토큰 재발급 API
+  - [x] 로그아웃 API
+- [x] `JwtRegistry`(jwt_sessions): 로그인 시 기존 세션 무효화 → 강제 로그아웃
+  - [x] 프로토타입용 동시 로그인 허용 설정 플래그
 - [ ] 서버 시작 시 어드민 계정 초기화 (`ApplicationRunner`)
 - [ ] 어드민 기능
   - [ ] 사용자 목록 조회
